@@ -4,7 +4,7 @@
 
 ## How to run an exercise
 
-Each program has its own `main`. Copy one code block into its own `.c` file, or extract the matching file from `C_Programming_Test_Programs.zip`. Compile one file at a time. Example for GCC in Windows PowerShell.
+Each program has its own `main`. Copy one code block into its own `.c` file. Compile one file at a time. Example for GCC in Windows PowerShell.
 
 ```powershell
 gcc -std=c11 -Wall -Wextra 01_decimal_to_binary.c -o exercise.exe
@@ -15,10 +15,11 @@ Once the program starts, type or paste the example input and press Enter. Spaces
 
 ## C basics you will use
 
-- `scanf("%d", &n)` reads an integer into `n`. The `&` gives `scanf` the variable's address. Returning 1 usually means the input failed the checks.
+- `scanf("%d", &n)` reads an integer into `n`. The `&` gives `scanf` the variable's address. Reading one integer successfully makes `scanf` return 1. In these examples, `return 1;` inside `main` ends the program with an error status.
 - `a[i]` accesses the element at index `i`. An array with `n` elements uses indices 0 through `n - 1`.
 - `x % y` gives the remainder of integer division. `x / y` drops the fractional part when both operands are integers.
 - An outer loop can choose a row or starting index. An inner loop can print its columns or inspect the elements after that index.
+- Short names used in the programs include `n` for the input size, `a` for the array, `cnt` for count, `idx` for index, and `rem` for remainder.
 - Try the sample, then change one value and trace the variables on paper before running it again.
 
 ## Contents
@@ -80,21 +81,21 @@ Divide by 2 repeatedly. Each remainder is the next binary digit from the right. 
 
 int main(void)
 {
-    unsigned long long number;
-    int bits[sizeof(number) * CHAR_BIT];
-    int count = 0;
+    unsigned long long num;
+    int bits[sizeof(num) * CHAR_BIT];
+    int cnt = 0;
 
-    if (scanf("%llu", &number) != 1) {
+    if (scanf("%llu", &num) != 1) {
         return 1;
     }
 
     do {
-        bits[count] = number % 2;
-        count++;
-        number /= 2;
-    } while (number > 0);
+        bits[cnt] = num % 2;
+        cnt++;
+        num /= 2;
+    } while (num > 0);
 
-    for (int i = count - 1; i >= 0; i--) {
+    for (int i = cnt - 1; i >= 0; i--) {
         printf("%d", bits[i]);
     }
     puts("");
@@ -128,9 +129,9 @@ GCD and HCF both mean the largest common divisor. Replace (a, b) with (b, a % b)
 long long gcd(long long a, long long b)
 {
     while (b != 0) {
-        long long remainder = a % b;
+        long long rem = a % b;
         a = b;
-        b = remainder;
+        b = rem;
     }
     return a;
 }
@@ -144,13 +145,13 @@ int main(void)
         return 1;
     }
 
-    long long divisor = gcd(a, b);
-    long long multiple = 0;
-    if (divisor != 0) {
-        multiple = (a / divisor) * b;
+    long long div = gcd(a, b);
+    long long mul = 0;
+    if (div != 0) {
+        mul = (a / div) * b;
     }
 
-    printf("GCD (HCF): %lld\nLCM: %lld\n", divisor, multiple);
+    printf("GCD (HCF): %lld\nLCM: %lld\n", div, mul);
     return 0;
 }
 ```
@@ -194,16 +195,16 @@ int main(void)
     }
 
     for (int i = 0; i < n; i++) {
-        int nextGreater = -1;
+        int next = -1;
 
         for (int j = i + 1; j < n; j++) {
             if (a[j] > a[i]) {
-                nextGreater = a[j];
+                next = a[j];
                 break;
             }
         }
 
-        printf("%s%d", i == 0 ? "" : " ", nextGreater);
+        printf("%s%d", i == 0 ? "" : " ", next);
     }
     puts("");
     return 0;
@@ -236,24 +237,24 @@ Read the digits as text so leading zeroes are allowed. Start at zero. For each n
 
 int main(void)
 {
-    char binary[65];
-    unsigned long long decimal = 0;
+    char bin[65];
+    unsigned long long dec = 0;
 
-    if (scanf("%64s", binary) != 1) {
+    if (scanf("%64s", bin) != 1) {
         return 1;
     }
 
-    for (int i = 0; binary[i] != '\0'; i++) {
-        if (binary[i] != '0' && binary[i] != '1') {
+    for (int i = 0; bin[i] != '\0'; i++) {
+        if (bin[i] != '0' && bin[i] != '1') {
             puts("Invalid binary number");
             return 0;
         }
 
-        int digit = binary[i] - '0';
-        decimal = decimal * 2 + digit;
+        int digit = bin[i] - '0';
+        dec = dec * 2 + digit;
     }
 
-    printf("%llu\n", decimal);
+    printf("%llu\n", dec);
     return 0;
 }
 ```
@@ -292,8 +293,8 @@ int main(void)
     }
 
     for (int row = 1; row <= rows; row++) {
-        for (int column = 1; column <= row; column++) {
-            printf("%s%d", column == 1 ? "" : " ", column);
+        for (int col = 1; col <= row; col++) {
+            printf("%s%d", col == 1 ? "" : " ", col);
         }
         puts("");
     }
@@ -330,23 +331,23 @@ Fill a 2D array column by column, starting each column at the diagonal. With fiv
 int main(void)
 {
     int rows;
-    int triangle[30][30];
-    int number = 1;
+    int tri[30][30];
+    int num = 1;
 
     if (scanf("%d", &rows) != 1 || rows < 1 || rows > 30) {
         return 1;
     }
 
-    for (int column = 0; column < rows; column++) {
-        for (int row = column; row < rows; row++) {
-            triangle[row][column] = number;
-            number++;
+    for (int col = 0; col < rows; col++) {
+        for (int row = col; row < rows; row++) {
+            tri[row][col] = num;
+            num++;
         }
     }
 
     for (int row = 0; row < rows; row++) {
-        for (int column = 0; column <= row; column++) {
-            printf("%s%d", column == 0 ? "" : " ", triangle[row][column]);
+        for (int col = 0; col <= row; col++) {
+            printf("%s%d", col == 0 ? "" : " ", tri[row][col]);
         }
         puts("");
     }
@@ -374,7 +375,7 @@ int main(void)
 
 **Question source** — Company Q30
 
-Start rightSum at the total and leftSum at zero. At each index, subtract the current value from rightSum before comparing. Add it to leftSum after comparing. Return immediately on the first match, as this worksheet asks.
+Start `rsum` (the right sum) at the total and `lsum` (the left sum) at zero. At each index, subtract the current value from `rsum` before comparing. Add it to `lsum` after comparing. Return immediately on the first match, as this worksheet asks.
 
 **Source file** — `07_first_pivot_index.c`
 
@@ -395,20 +396,20 @@ int main(void)
         }
     }
 
-    long long leftSum = 0;
-    long long rightSum = 0;
+    long long lsum = 0;
+    long long rsum = 0;
 
     for (int i = 0; i < n; i++) {
-        rightSum += a[i];
+        rsum += a[i];
     }
 
     for (int i = 0; i < n; i++) {
-        rightSum -= a[i];
-        if (leftSum == rightSum) {
+        rsum -= a[i];
+        if (lsum == rsum) {
             printf("%d\n", i);
             return 0;
         }
-        leftSum += a[i];
+        lsum += a[i];
     }
 
     puts("Pivot index not found");
@@ -454,21 +455,21 @@ int main(void)
         }
     }
 
-    long long leftSum = 0;
-    long long rightSum = 0;
+    long long lsum = 0;
+    long long rsum = 0;
     int found = 0;
 
     for (int i = 0; i < n; i++) {
-        rightSum += a[i];
+        rsum += a[i];
     }
 
     for (int i = 0; i < n; i++) {
-        rightSum -= a[i];
-        if (leftSum == rightSum) {
+        rsum -= a[i];
+        if (lsum == rsum) {
             printf("%s%d", found ? " " : "", i);
             found = 1;
         }
-        leftSum += a[i];
+        lsum += a[i];
     }
 
     if (!found) {
@@ -519,15 +520,15 @@ int main(void)
         }
     }
 
-    long long total = 0;
+    long long sum = 0;
 
     for (int i = 0; i < n; i++) {
         if (a[i] % 2 == 0) {
-            total += a[i];
+            sum += a[i];
         }
     }
 
-    printf("%lld\n", total);
+    printf("%lld\n", sum);
     return 0;
 }
 ```
@@ -570,16 +571,16 @@ int main(void)
         }
     }
 
-    long long target;
+    long long key;
 
-    if (scanf("%lld", &target) != 1) {
+    if (scanf("%lld", &key) != 1) {
         return 1;
     }
 
     for (int i = 0; i < n; i++) {
         for (int j = i + 1; j < n; j++) {
             long long sum = (long long)a[i] + a[j];
-            if (sum == target) {
+            if (sum == key) {
                 printf("%d %d\n", i, j);
                 return 0;
             }
@@ -630,23 +631,23 @@ int main(void)
         }
     }
 
-    long long target;
+    long long key;
 
-    if (scanf("%lld", &target) != 1) {
+    if (scanf("%lld", &key) != 1) {
         return 1;
     }
-    int count = 0;
+    int cnt = 0;
 
     for (int i = 0; i < n; i++) {
         for (int j = i + 1; j < n; j++) {
             long long sum = (long long)a[i] + a[j];
-            if (sum == target) {
-                count++;
+            if (sum == key) {
+                cnt++;
             }
         }
     }
 
-    printf("%d\n", count);
+    printf("%d\n", cnt);
     return 0;
 }
 ```
@@ -679,7 +680,7 @@ Check possible factors in ascending order. Every time the remainder is 0, count 
 int main(void)
 {
     int n, k;
-    int count = 0;
+    int cnt = 0;
 
     if (scanf("%d %d", &n, &k) != 2 || n <= 0 || k <= 0) {
         return 1;
@@ -687,8 +688,8 @@ int main(void)
 
     for (long long factor = 1; factor <= n; factor++) {
         if (n % factor == 0) {
-            count++;
-            if (count == k) {
+            cnt++;
+            if (cnt == k) {
                 printf("%lld\n", factor);
                 return 0;
             }
@@ -736,11 +737,11 @@ int main(void)
         int peak = 2 * row - 3;
 
         printf("1");
-        for (int value = 3; value <= peak; value += 2) {
-            printf(" * %d", value);
+        for (int val = 3; val <= peak; val += 2) {
+            printf(" * %d", val);
         }
-        for (int value = peak - 2; value >= 1; value -= 2) {
-            printf(" * %d", value);
+        for (int val = peak - 2; val >= 1; val -= 2) {
+            printf(" * %d", val);
         }
         if (peak == 1) {
             printf(" * 1");
@@ -780,7 +781,7 @@ The edges are 1. Every interior number is the sum of the two numbers above it. T
 int main(void)
 {
     int rows;
-    int triangle[20][20];
+    int tri[20][20];
 
     if (scanf("%d", &rows) != 1 || rows < 1 || rows > 20) {
         return 1;
@@ -793,12 +794,12 @@ int main(void)
 
         for (int col = 0; col <= row; col++) {
             if (col == 0 || col == row) {
-                triangle[row][col] = 1;
+                tri[row][col] = 1;
             } else {
-                triangle[row][col] =
-                    triangle[row - 1][col - 1] + triangle[row - 1][col];
+                tri[row][col] =
+                    tri[row - 1][col - 1] + tri[row - 1][col];
             }
-            printf("%s%d", col == 0 ? "" : " ", triangle[row][col]);
+            printf("%s%d", col == 0 ? "" : " ", tri[row][col]);
         }
         puts("");
     }
@@ -911,10 +912,10 @@ int main(void)
         }
     }
 
-    long long target;
-    int count = 0;
+    long long key;
+    int cnt = 0;
 
-    if (scanf("%lld", &target) != 1) {
+    if (scanf("%lld", &key) != 1) {
         return 1;
     }
 
@@ -923,13 +924,13 @@ int main(void)
 
         for (int end = start; end < n; end++) {
             sum += a[end];
-            if (sum == target) {
-                count++;
+            if (sum == key) {
+                cnt++;
             }
         }
     }
 
-    printf("%d\n", count);
+    printf("%d\n", cnt);
     return 0;
 }
 ```
@@ -963,38 +964,38 @@ Enter the input base (10 or 8) followed by the number. Build the value by multip
 #include <ctype.h>
 #include <limits.h>
 
-int convert(const char input[], int fromBase, int toBase)
+int convert(const char s[], int src, int dst)
 {
     const char digits[] = "0123456789ABCDEF";
-    unsigned long long value = 0;
-    char reversed[64];
-    int length = 0;
+    unsigned long long val = 0;
+    char rev[64];
+    int len = 0;
 
     // Read the input digits to build the numeric value.
-    for (int i = 0; input[i] != '\0'; i++) {
+    for (int i = 0; s[i] != '\0'; i++) {
         int digit = 0;
-        int upper = toupper((unsigned char)input[i]);
+        int upper = toupper((unsigned char)s[i]);
 
-        while (digit < fromBase && digits[digit] != upper) {
+        while (digit < src && digits[digit] != upper) {
             digit++;
         }
-        if (digit == fromBase || value > (ULLONG_MAX - digit) / fromBase) {
+        if (digit == src || val > (ULLONG_MAX - digit) / src) {
             puts("Invalid or out-of-range number");
             return 0;
         }
 
-        value = value * fromBase + digit;
+        val = val * src + digit;
     }
 
     // Write the value in the output base, starting from the last digit.
     do {
-        reversed[length] = digits[value % toBase];
-        length++;
-        value /= toBase;
-    } while (value > 0);
+        rev[len] = digits[val % dst];
+        len++;
+        val /= dst;
+    } while (val > 0);
 
-    for (int i = length - 1; i >= 0; i--) {
-        putchar(reversed[i]);
+    for (int i = len - 1; i >= 0; i--) {
+        putchar(rev[i]);
     }
     puts("");
     return 0;
@@ -1002,22 +1003,22 @@ int convert(const char input[], int fromBase, int toBase)
 
 int main(void)
 {
-    int fromBase;
-    char input[65];
+    int src;
+    char s[65];
 
-    if (scanf("%d %64s", &fromBase, input) != 2 ||
-        (fromBase != 10 && fromBase != 8)) {
+    if (scanf("%d %64s", &src, s) != 2 ||
+        (src != 10 && src != 8)) {
         return 1;
     }
 
-    int toBase;
-    if (fromBase == 10) {
-        toBase = 8;
+    int dst;
+    if (src == 10) {
+        dst = 8;
     } else {
-        toBase = 10;
+        dst = 10;
     }
 
-    convert(input, fromBase, toBase);
+    convert(s, src, dst);
     return 0;
 }
 ```
@@ -1047,38 +1048,38 @@ Enter base 10 or 16 followed by the number. In hexadecimal, A stands for 10 and 
 #include <ctype.h>
 #include <limits.h>
 
-int convert(const char input[], int fromBase, int toBase)
+int convert(const char s[], int src, int dst)
 {
     const char digits[] = "0123456789ABCDEF";
-    unsigned long long value = 0;
-    char reversed[64];
-    int length = 0;
+    unsigned long long val = 0;
+    char rev[64];
+    int len = 0;
 
     // Read the input digits to build the numeric value.
-    for (int i = 0; input[i] != '\0'; i++) {
+    for (int i = 0; s[i] != '\0'; i++) {
         int digit = 0;
-        int upper = toupper((unsigned char)input[i]);
+        int upper = toupper((unsigned char)s[i]);
 
-        while (digit < fromBase && digits[digit] != upper) {
+        while (digit < src && digits[digit] != upper) {
             digit++;
         }
-        if (digit == fromBase || value > (ULLONG_MAX - digit) / fromBase) {
+        if (digit == src || val > (ULLONG_MAX - digit) / src) {
             puts("Invalid or out-of-range number");
             return 0;
         }
 
-        value = value * fromBase + digit;
+        val = val * src + digit;
     }
 
     // Write the value in the output base, starting from the last digit.
     do {
-        reversed[length] = digits[value % toBase];
-        length++;
-        value /= toBase;
-    } while (value > 0);
+        rev[len] = digits[val % dst];
+        len++;
+        val /= dst;
+    } while (val > 0);
 
-    for (int i = length - 1; i >= 0; i--) {
-        putchar(reversed[i]);
+    for (int i = len - 1; i >= 0; i--) {
+        putchar(rev[i]);
     }
     puts("");
     return 0;
@@ -1086,22 +1087,22 @@ int convert(const char input[], int fromBase, int toBase)
 
 int main(void)
 {
-    int fromBase;
-    char input[65];
+    int src;
+    char s[65];
 
-    if (scanf("%d %64s", &fromBase, input) != 2 ||
-        (fromBase != 10 && fromBase != 16)) {
+    if (scanf("%d %64s", &src, s) != 2 ||
+        (src != 10 && src != 16)) {
         return 1;
     }
 
-    int toBase;
-    if (fromBase == 10) {
-        toBase = 16;
+    int dst;
+    if (src == 10) {
+        dst = 16;
     } else {
-        toBase = 10;
+        dst = 10;
     }
 
-    convert(input, fromBase, toBase);
+    convert(s, src, dst);
     return 0;
 }
 ```
@@ -1131,38 +1132,38 @@ Use 8 as the input base and 16 as the output base. For 17 in octal, the numeric 
 #include <ctype.h>
 #include <limits.h>
 
-int convert(const char input[], int fromBase, int toBase)
+int convert(const char s[], int src, int dst)
 {
     const char digits[] = "0123456789ABCDEF";
-    unsigned long long value = 0;
-    char reversed[64];
-    int length = 0;
+    unsigned long long val = 0;
+    char rev[64];
+    int len = 0;
 
     // Read the input digits to build the numeric value.
-    for (int i = 0; input[i] != '\0'; i++) {
+    for (int i = 0; s[i] != '\0'; i++) {
         int digit = 0;
-        int upper = toupper((unsigned char)input[i]);
+        int upper = toupper((unsigned char)s[i]);
 
-        while (digit < fromBase && digits[digit] != upper) {
+        while (digit < src && digits[digit] != upper) {
             digit++;
         }
-        if (digit == fromBase || value > (ULLONG_MAX - digit) / fromBase) {
+        if (digit == src || val > (ULLONG_MAX - digit) / src) {
             puts("Invalid or out-of-range number");
             return 0;
         }
 
-        value = value * fromBase + digit;
+        val = val * src + digit;
     }
 
     // Write the value in the output base, starting from the last digit.
     do {
-        reversed[length] = digits[value % toBase];
-        length++;
-        value /= toBase;
-    } while (value > 0);
+        rev[len] = digits[val % dst];
+        len++;
+        val /= dst;
+    } while (val > 0);
 
-    for (int i = length - 1; i >= 0; i--) {
-        putchar(reversed[i]);
+    for (int i = len - 1; i >= 0; i--) {
+        putchar(rev[i]);
     }
     puts("");
     return 0;
@@ -1170,13 +1171,13 @@ int convert(const char input[], int fromBase, int toBase)
 
 int main(void)
 {
-    char input[65];
+    char s[65];
 
-    if (scanf("%64s", input) != 1) {
+    if (scanf("%64s", s) != 1) {
         return 1;
     }
 
-    convert(input, 8, 16);
+    convert(s, 8, 16);
     return 0;
 }
 ```
@@ -1206,38 +1207,38 @@ Use 16 as the input base and 8 as the output base. FF is 255 in decimal. The oct
 #include <ctype.h>
 #include <limits.h>
 
-int convert(const char input[], int fromBase, int toBase)
+int convert(const char s[], int src, int dst)
 {
     const char digits[] = "0123456789ABCDEF";
-    unsigned long long value = 0;
-    char reversed[64];
-    int length = 0;
+    unsigned long long val = 0;
+    char rev[64];
+    int len = 0;
 
     // Read the input digits to build the numeric value.
-    for (int i = 0; input[i] != '\0'; i++) {
+    for (int i = 0; s[i] != '\0'; i++) {
         int digit = 0;
-        int upper = toupper((unsigned char)input[i]);
+        int upper = toupper((unsigned char)s[i]);
 
-        while (digit < fromBase && digits[digit] != upper) {
+        while (digit < src && digits[digit] != upper) {
             digit++;
         }
-        if (digit == fromBase || value > (ULLONG_MAX - digit) / fromBase) {
+        if (digit == src || val > (ULLONG_MAX - digit) / src) {
             puts("Invalid or out-of-range number");
             return 0;
         }
 
-        value = value * fromBase + digit;
+        val = val * src + digit;
     }
 
     // Write the value in the output base, starting from the last digit.
     do {
-        reversed[length] = digits[value % toBase];
-        length++;
-        value /= toBase;
-    } while (value > 0);
+        rev[len] = digits[val % dst];
+        len++;
+        val /= dst;
+    } while (val > 0);
 
-    for (int i = length - 1; i >= 0; i--) {
-        putchar(reversed[i]);
+    for (int i = len - 1; i >= 0; i--) {
+        putchar(rev[i]);
     }
     puts("");
     return 0;
@@ -1245,13 +1246,13 @@ int convert(const char input[], int fromBase, int toBase)
 
 int main(void)
 {
-    char input[65];
+    char s[65];
 
-    if (scanf("%64s", input) != 1) {
+    if (scanf("%64s", s) != 1) {
         return 1;
     }
 
-    convert(input, 16, 8);
+    convert(s, 16, 8);
     return 0;
 }
 ```
@@ -1281,21 +1282,21 @@ BCD represents each decimal digit using a four-bit group. For example, 2 becomes
 
 int main(void)
 {
-    char input[65];
+    char s[65];
 
-    if (scanf("%64s", input) != 1) {
+    if (scanf("%64s", s) != 1) {
         return 1;
     }
 
-    for (int i = 0; input[i] != '\0'; i++) {
-        if (input[i] < '0' || input[i] > '9') {
+    for (int i = 0; s[i] != '\0'; i++) {
+        if (s[i] < '0' || s[i] > '9') {
             puts("Invalid decimal number");
             return 0;
         }
     }
 
-    for (int i = 0; input[i] != '\0'; i++) {
-        int digit = input[i] - '0';
+    for (int i = 0; s[i] != '\0'; i++) {
+        int digit = s[i] - '0';
 
         if (i > 0) {
             printf(" ");
@@ -1334,28 +1335,28 @@ The worksheet gives a two-argument function. Store the input length once so that
 ```c
 #include <stdio.h>
 
-static int length;
+static int len;
 
-int searchAt(int a[], int target, int index)
+int findAt(int a[], int key, int idx)
 {
-    if (index == length) {
+    if (idx == len) {
         return 0;
     }
-    if (a[index] == target) {
+    if (a[idx] == key) {
         return 1;
     }
-    return searchAt(a, target, index + 1);
+    return findAt(a, key, idx + 1);
 }
 
-int isInArray(int a[], int target)
+int isInArray(int a[], int key)
 {
-    return searchAt(a, target, 0);
+    return findAt(a, key, 0);
 }
 
 int main(void)
 {
     int a[1000];
-    int target;
+    int key;
     int n;
 
     if (scanf("%d", &n) != 1 || n < 0 || n > 1000) {
@@ -1366,12 +1367,12 @@ int main(void)
             return 1;
         }
     }
-    if (scanf("%d", &target) != 1) {
+    if (scanf("%d", &key) != 1) {
         return 1;
     }
 
-    length = n;
-    printf("%d\n", isInArray(a, target));
+    len = n;
+    printf("%d\n", isInArray(a, key));
     return 0;
 }
 ```
@@ -1415,18 +1416,18 @@ int main(void)
         }
     }
 
-    int position, value;
+    int pos, val;
 
-    if (scanf("%d %d", &position, &value) != 2 ||
-        position < 1 || position > n + 1) {
+    if (scanf("%d %d", &pos, &val) != 2 ||
+        pos < 1 || pos > n + 1) {
         return 1;
     }
 
-    int index = position - 1;
-    for (int i = n; i > index; i--) {
+    int idx = pos - 1;
+    for (int i = n; i > idx; i--) {
         a[i] = a[i - 1];
     }
-    a[index] = value;
+    a[idx] = val;
     n++;
 
     for (int i = 0; i < n; i++) {
@@ -1476,26 +1477,26 @@ int main(void)
         }
     }
 
-    int target;
-    int index = -1;
+    int key;
+    int idx = -1;
 
-    if (scanf("%d", &target) != 1) {
+    if (scanf("%d", &key) != 1) {
         return 1;
     }
 
     for (int i = 0; i < n; i++) {
-        if (a[i] == target) {
-            index = i;
+        if (a[i] == key) {
+            idx = i;
             break;
         }
     }
 
-    if (index == -1) {
+    if (idx == -1) {
         puts("Element is not found");
         return 0;
     }
 
-    for (int i = index; i < n - 1; i++) {
+    for (int i = idx; i < n - 1; i++) {
         a[i] = a[i + 1];
     }
     n--;
@@ -1548,7 +1549,7 @@ int main(void)
     }
 
     int k;
-    int rotated[1000];
+    int rot[1000];
 
     if (scanf("%d", &k) != 1 || k < 0) {
         return 1;
@@ -1556,12 +1557,12 @@ int main(void)
 
     k %= n;
     for (int i = 0; i < n; i++) {
-        int destination = (i + k) % n;
-        rotated[destination] = a[i];
+        int pos = (i + k) % n;
+        rot[pos] = a[i];
     }
 
     for (int i = 0; i < n; i++) {
-        printf("%s%d", i == 0 ? "" : " ", rotated[i]);
+        printf("%s%d", i == 0 ? "" : " ", rot[i]);
     }
     puts("");
     return 0;
@@ -1611,9 +1612,9 @@ int main(void)
     int right = n - 1;
 
     while (left < right) {
-        int temporary = a[left];
+        int tmp = a[left];
         a[left] = a[right];
-        a[right] = temporary;
+        a[right] = tmp;
         left++;
         right--;
     }
@@ -1643,7 +1644,7 @@ int main(void)
 
 **Question source** — Company Q64
 
-Use i to read each value and writeIndex to mark the next place for a nonzero value. After copying the nonzeros forward in order, fill the remaining positions with zero. Everything happens in the original array.
+Use i to read each value and `pos` to mark the next place for a nonzero value. After copying the nonzeros forward in order, fill the remaining positions with zero. Everything happens in the original array.
 
 **Source file** — `27_move_zeros_to_the_end.c`
 
@@ -1664,18 +1665,18 @@ int main(void)
         }
     }
 
-    int writeIndex = 0;
+    int pos = 0;
 
     for (int i = 0; i < n; i++) {
         if (a[i] != 0) {
-            a[writeIndex] = a[i];
-            writeIndex++;
+            a[pos] = a[i];
+            pos++;
         }
     }
 
-    while (writeIndex < n) {
-        a[writeIndex] = 0;
-        writeIndex++;
+    while (pos < n) {
+        a[pos] = 0;
+        pos++;
     }
 
     for (int i = 0; i < n; i++) {
@@ -1760,15 +1761,15 @@ Use a grid with 2 × n − 1 columns, just like the worksheet. Each wing starts 
 ```c
 #include <stdio.h>
 
-void printWings(int width, int total)
+void wings(int width, int sum)
 {
-    int columns = 2 * total - 1;
+    int cols = 2 * sum - 1;
 
-    for (int col = 0; col < columns; col++) {
+    for (int col = 0; col < cols; col++) {
         if (col > 0) {
             putchar(' ');
         }
-        if (col < width || col >= columns - width) {
+        if (col < width || col >= cols - width) {
             putchar('*');
         } else {
             putchar(' ');
@@ -1786,10 +1787,10 @@ int main(void)
     }
 
     for (int row = 1; row <= n; row++) {
-        printWings(row, n);
+        wings(row, n);
     }
     for (int row = n - 1; row >= 1; row--) {
-        printWings(row, n);
+        wings(row, n);
     }
     return 0;
 }
@@ -2052,28 +2053,28 @@ Enter two equal odd dimensions. Print the whole middle row and column. Follow th
 
 int main(void)
 {
-    int rows, columns;
+    int rows, cols;
 
-    if (scanf("%d %d", &rows, &columns) != 2 ||
-        rows != columns || rows < 1 || rows > 29 || rows % 2 == 0) {
+    if (scanf("%d %d", &rows, &cols) != 2 ||
+        rows != cols || rows < 1 || rows > 29 || rows % 2 == 0) {
         return 1;
     }
 
     int last = rows - 1;
-    int middle = rows / 2;
+    int mid = rows / 2;
 
     for (int row = 0; row < rows; row++) {
-        int end = middle;
-        if (row == 0 || row >= middle) {
+        int end = mid;
+        if (row == 0 || row >= mid) {
             end = last;
         }
 
         for (int col = 0; col <= end; col++) {
-            int star = row == middle || col == middle ||
-                       (row == 0 && col > middle) ||
-                       (col == last && row > middle) ||
-                       (row == last && col < middle) ||
-                       (col == 0 && row < middle);
+            int star = row == mid || col == mid ||
+                       (row == 0 && col > mid) ||
+                       (col == last && row > mid) ||
+                       (row == last && col < mid) ||
+                       (col == 0 && row < mid);
 
             if (col > 0) {
                 putchar(' ');
@@ -2197,29 +2198,29 @@ int main(void)
         }
     }
 
-    long long total = 0;
+    long long sum = 0;
 
     for (int i = 0; i < n; i++) {
         if (a[i] < 0) {
             return 1;
         }
-        total += a[i];
+        sum += a[i];
     }
-    if (total % n != 0) {
+    if (sum % n != 0) {
         puts("-1");
         return 0;
     }
 
-    long long average = total / n;
-    long long balance = 0;
+    long long avg = sum / n;
+    long long bal = 0;
     long long moves = 0;
 
     for (int i = 0; i < n; i++) {
-        long long surplus = a[i] - average;
-        balance += surplus;
+        long long surplus = a[i] - avg;
+        bal += surplus;
 
-        if (llabs(balance) > moves) {
-            moves = llabs(balance);
+        if (llabs(bal) > moves) {
+            moves = llabs(bal);
         }
         if (surplus > moves) {
             moves = surplus;
@@ -2276,15 +2277,15 @@ int main(void)
     }
 
     for (int start = 0; start <= n - k; start++) {
-        int largest = a[start];
+        int max = a[start];
 
         for (int i = start + 1; i < start + k; i++) {
-            if (a[i] > largest) {
-                largest = a[i];
+            if (a[i] > max) {
+                max = a[i];
             }
         }
 
-        printf("%s%d", start == 0 ? "" : " ", largest);
+        printf("%s%d", start == 0 ? "" : " ", max);
     }
     puts("");
     return 0;
@@ -2381,18 +2382,18 @@ int main(void)
     }
 
     for (int i = 1; i < n; i += 2) {
-        int largest = i;
+        int max = i;
 
-        if (a[i - 1] > a[largest]) {
-            largest = i - 1;
+        if (a[i - 1] > a[max]) {
+            max = i - 1;
         }
-        if (i + 1 < n && a[i + 1] > a[largest]) {
-            largest = i + 1;
+        if (i + 1 < n && a[i + 1] > a[max]) {
+            max = i + 1;
         }
 
-        int temporary = a[i];
-        a[i] = a[largest];
-        a[largest] = temporary;
+        int tmp = a[i];
+        a[i] = a[max];
+        a[max] = tmp;
     }
 
     for (int i = 0; i < n; i++) {
@@ -2431,65 +2432,65 @@ Enter space-separated letters and integers. Add 1 for a letter and subtract 1 fo
 int main(void)
 {
     int n;
-    char items[1000][32];
-    int firstSeen[2001];
-    int offset = 1000;
-    int balance = 0;
-    int bestStart = 0;
-    int bestLength = 0;
+    char a[1000][32];
+    int seen[2001];
+    int off = 1000;
+    int bal = 0;
+    int bestPos = 0;
+    int bestLen = 0;
 
     if (scanf("%d", &n) != 1 || n < 1 || n > 1000) {
         return 1;
     }
     for (int i = 0; i < 2001; i++) {
-        firstSeen[i] = -2;
+        seen[i] = -2;
     }
-    firstSeen[offset] = -1;
+    seen[off] = -1;
 
     for (int i = 0; i < n; i++) {
-        if (scanf("%31s", items[i]) != 1) {
+        if (scanf("%31s", a[i]) != 1) {
             return 1;
         }
 
-        unsigned char first = (unsigned char)items[i][0];
-        if (isalpha(first) && items[i][1] == '\0') {
-            balance++;
+        unsigned char ch = (unsigned char)a[i][0];
+        if (isalpha(ch) && a[i][1] == '\0') {
+            bal++;
         } else {
             int digit = 0;
-            if (first == '-' || first == '+') {
+            if (ch == '-' || ch == '+') {
                 digit++;
             }
-            if (items[i][digit] == '\0') {
+            if (a[i][digit] == '\0') {
                 return 1;
             }
-            while (isdigit((unsigned char)items[i][digit])) {
+            while (isdigit((unsigned char)a[i][digit])) {
                 digit++;
             }
-            if (items[i][digit] != '\0') {
+            if (a[i][digit] != '\0') {
                 return 1;
             }
-            balance--;
+            bal--;
         }
 
-        int slot = balance + offset;
-        if (firstSeen[slot] == -2) {
-            firstSeen[slot] = i;
+        int slot = bal + off;
+        if (seen[slot] == -2) {
+            seen[slot] = i;
         } else {
-            int length = i - firstSeen[slot];
-            if (length > bestLength) {
-                bestStart = firstSeen[slot] + 1;
-                bestLength = length;
+            int len = i - seen[slot];
+            if (len > bestLen) {
+                bestPos = seen[slot] + 1;
+                bestLen = len;
             }
         }
     }
 
-    if (bestLength == 0) {
+    if (bestLen == 0) {
         puts("-1");
         return 0;
     }
 
-    for (int i = 0; i < bestLength; i++) {
-        printf("%s%s", i == 0 ? "" : " ", items[bestStart + i]);
+    for (int i = 0; i < bestLen; i++) {
+        printf("%s%s", i == 0 ? "" : " ", a[bestPos + i]);
     }
     puts("");
     return 0;
